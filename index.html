@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>เช็กชั้นวาง — โกดังซอย 15</title>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; font-family: 'Prompt', sans-serif; margin: 0; padding: 0; }
+    body { background: #f3f4f6; color: #1f2937; padding-bottom: 40px; }
+    .header { background: #1e3a8a; color: white; padding: 16px; text-align: center; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+    .header h1 { font-size: 18px; font-weight: 600; }
+    .tabs { display: flex; background: white; border-bottom: 1px solid #e5e7eb; position: sticky; top: 56px; z-index: 9; }
+    .tab { flex: 1; padding: 14px; text-align: center; font-weight: 500; color: #6b7280; cursor: pointer; border-bottom: 3px solid transparent; }
+    .tab.active { color: #1e3a8a; border-bottom-color: #1e3a8a; background: #eff6ff; }
+    .container { max-width: 600px; margin: 0 auto; padding: 16px; }
+    .card { background: white; border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 16px; }
+    label { display: block; font-size: 15px; font-weight: 600; margin-bottom: 6px; color: #1f2937; }
+    .sub-group { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; margin-bottom: 16px; }
+    .sub-label { font-size: 13px; font-weight: 500; color: #475569; margin-bottom: 4px; }
+    input[type="text"] { width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 16px; margin-bottom: 14px; background: #fff; }
+    .sub-group input:last-child { margin-bottom: 0; }
+    input[type="text"]:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+
+    .photo-actions { display: flex; gap: 10px; margin-bottom: 14px; }
+    .btn-cam { flex: 1; padding: 12px; background: #2563eb; color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .btn-gal { flex: 1; padding: 12px; background: #eff6ff; color: #1e40af; border: 1px solid #93c5fd; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .preview-box { text-align: center; margin-bottom: 16px; }
+    .preview-wrap { position: relative; display: inline-block; }
+    .preview-img { max-width: 100%; max-height: 180px; border-radius: 8px; border: 1px solid #cbd5e1; }
+    .remove-photo-btn { position: absolute; top: -8px; right: -8px; background: #ef4444; color: white; border: none; border-radius: 50%; width: 26px; height: 26px; font-weight: bold; cursor: pointer; }
+
+    .btn { width: 100%; padding: 14px; background: #16a34a; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; }
+    .btn:disabled { background: #9ca3af; }
+    .search-box { position: relative; margin-bottom: 12px; }
+
+    .item-card { background: white; border-radius: 10px; padding: 12px; margin-bottom: 10px; border-left: 5px solid #2563eb; box-shadow: 0 1px 2px rgba(0,0,0,0.06); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .item-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+    .item-thumb { width: 58px; height: 58px; border-radius: 8px; object-fit: cover; border: 1px solid #e5e7eb; flex-shrink: 0; cursor: pointer; background: #f9fafb; }
+    .no-thumb { width: 58px; height: 58px; border-radius: 8px; background: #f3f4f6; color: #9ca3af; display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; text-align: center; }
+    .item-info { min-width: 0; flex: 1; }
+    .item-name { font-weight: 600; font-size: 15px; color: #111827; margin-bottom: 3px; word-break: break-word; }
+    .item-meta { font-size: 11px; color: #6b7280; line-height: 1.4; }
+
+    .item-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+    .shelf-badge { background: #dbeafe; color: #1e40af; padding: 6px 10px; border-radius: 8px; font-weight: 600; font-size: 14px; text-align: center; min-width: 85px; }
+    .del-btn { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 500; cursor: pointer; }
+
+    /* Modal ต่างๆ รวมถึงกล้องสด */
+    .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 100; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+    .modal img { max-width: 100%; max-height: 75vh; border-radius: 8px; }
+    .modal-caption { color: white; margin-top: 12px; font-size: 16px; font-weight: 500; text-align: center; }
+    .modal-close { margin-top: 16px; background: white; color: #111827; border: none; padding: 8px 24px; border-radius: 20px; font-weight: 600; cursor: pointer; }
+    .dialog-box { background: white; width: 100%; max-width: 360px; border-radius: 14px; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.25); }
+    .dialog-title { font-size: 17px; font-weight: 600; color: #b91c1c; margin-bottom: 8px; }
+    .dialog-desc { font-size: 14px; color: #374151; margin-bottom: 14px; line-height: 1.5; }
+    .dialog-actions { display: flex; gap: 10px; margin-top: 6px; }
+    .btn-cancel { flex: 1; padding: 11px; background: #e5e7eb; color: #374151; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .btn-confirm-del { flex: 1; padding: 11px; background: #dc2626; color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .btn-confirm-del:disabled { background: #9ca3af; }
+
+    /* กล้องสดในหน้าเว็บ */
+    #cameraVideo { width: 100%; max-width: 420px; max-height: 68vh; border-radius: 12px; background: #000; object-fit: cover; }
+    .cam-controls { display: flex; gap: 16px; margin-top: 18px; align-items: center; }
+    .btn-shutter { width: 68px; height: 68px; border-radius: 50%; background: white; border: 5px solid #93c5fd; cursor: pointer; font-size: 24px; }
+    .btn-cam-close { padding: 10px 20px; border-radius: 20px; background: #ef4444; color: white; border: none; font-weight: 600; cursor: pointer; }
+
+    .hidden { display: none; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #111827; color: white; padding: 12px 24px; border-radius: 8px; font-size: 14px; z-index: 150; display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>📦 เช็กชั้นวาง — โกดังซอย 15</h1>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" id="tab-search" onclick="switchTab('search')">🔍 ค้นหาชั้นวาง</div>
+    <div class="tab" id="tab-input" onclick="switchTab('input')">➕ บันทึกจัดเก็บ</div>
+  </div>
+
+  <div class="container">
+    <div id="view-search">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="ค้นหารหัสสินค้า, ชั้น LV. หรือจุดตำแหน่ง..." oninput="renderList()">
+      </div>
+      <div id="loadingText" style="text-align:center; padding:20px; color:#6b7280;">กำลังโหลดข้อมูล...</div>
+      <div id="locationList"></div>
+    </div>
+
+    <div id="view-input" class="hidden">
+      <div class="card">
+        <label>1. รหัสสินค้า</label>
+        <input type="text" id="inItem" list="productList" placeholder="กรอกรหัสสินค้า หรือ ชื่อสินค้า..." autocomplete="off">
+        <datalist id="productList"></datalist>
+
+        <label>2. ตำแหน่งชั้นวาง</label>
+        <div class="sub-group">
+          <div class="sub-label">2.1 ชั้น LV. ที่วาง</div>
+          <input type="text" id="inLevel" placeholder="เช่น LV.1, LV.2, ชั้น 3..." style="text-transform: uppercase;">
+
+          <div class="sub-label">2.2 จุดตำแหน่ง</div>
+          <input type="text" id="inPoint" placeholder="เช่น A01, B-05, โซนหน้า..." style="text-transform: uppercase;">
+        </div>
+
+        <label>3. ชื่อผู้บันทึก</label>
+        <input type="text" id="inStaff" placeholder="ระบุชื่อผู้บันทึก...">
+
+        <label>4. รูปถ่ายสินค้า (ไม่บังคับ)</label>
+        <input type="file" id="inGallery" accept="image/*" class="hidden" onchange="handleImageSelect(event)">
+
+        <div class="photo-actions">
+          <button type="button" class="btn-cam" onclick="openLiveCamera()">📷 ถ่ายรูปเลย</button>
+          <button type="button" class="btn-gal" onclick="document.getElementById('inGallery').click()">🖼️ เลือกรูป</button>
+        </div>
+
+        <div id="previewContainer" class="preview-box hidden">
+          <div class="preview-wrap">
+            <img id="previewImg" class="preview-img" src="">
+            <button type="button" class="remove-photo-btn" onclick="clearPhoto()">✕</button>
+          </div>
+        </div>
+
+        <button class="btn" id="saveBtn" onclick="submitData()">💾 บันทึกตำแหน่งชั้นวาง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- หน้าต่างกล้องสด -->
+  <div class="modal" id="cameraModal">
+    <video id="cameraVideo" autoplay playsinline></video>
+    <div class="cam-controls">
+      <button type="button" class="btn-cam-close" onclick="closeLiveCamera()">ยกเลิก</button>
+      <button type="button" class="btn-shutter" onclick="capturePhoto()">📷</button>
+    </div>
+  </div>
+
+  <!-- หน้าต่างขยายรูปดูเต็มจอ -->
+  <div class="modal" id="imgModal" onclick="closeImgModal()">
+    <img id="modalImg" src="">
+    <div class="modal-caption" id="modalCaption"></div>
+    <button class="modal-close" onclick="closeImgModal()">ปิดรูปภาพ</button>
+  </div>
+
+  <!-- หน้าต่างยืนยันการลบสินค้า -->
+  <div class="modal" id="deleteModal">
+    <div class="dialog-box">
+      <div class="dialog-title">🗑️ ยืนยันลบสินค้า (ของหมด)</div>
+      <div class="dialog-desc" id="deleteDesc"></div>
+      <label style="font-size:13px;">ชื่อผู้ลบรายการ</label>
+      <input type="text" id="delStaffInput" placeholder="ระบุชื่อผู้ลบ...">
+      <div class="dialog-actions">
+        <button class="btn-cancel" onclick="closeDeleteModal()">ยกเลิก</button>
+        <button class="btn-confirm-del" id="confirmDelBtn" onclick="executeDelete()">ยืนยันลบ</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">บันทึกเรียบร้อยแล้ว!</div>
+
+  <script>
+    // 👇 วาง URL เว็บแอปของ Google Apps Script ที่ได้จากขั้นตอนที่ 1 ตรงนี้ 👇
+    const API_URL = 'ใส่_URL_ของ_APPS_SCRIPT_ที่นี่';
+
+    let allLocations = [];
+    let currentImageBase64 = '';
+    let pendingDeleteItem = null;
+    let cameraStream = null;
+
+    window.onload = function() {
+      const savedStaff = localStorage.getItem('wh_staff_name');
+      if (savedStaff) document.getElementById('inStaff').value = savedStaff;
+      loadData();
+    };
+
+    async function loadData() {
+      try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        onDataLoaded(data);
+      } catch (err) {
+        document.getElementById('loadingText').innerText = 'โหลดข้อมูลไม่สำเร็จ กรุณารีเฟรชหน้าใหม่';
+      }
+    }
+
+    function onDataLoaded(res) {
+      document.getElementById('loadingText').style.display = 'none';
+      allLocations = res.locations || [];
+
+      const dl = document.getElementById('productList');
+      dl.innerHTML = '';
+      (res.products || []).forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p;
+        dl.appendChild(opt);
+      });
+
+      renderList();
+    }
+
+    function switchTab(tab) {
+      document.getElementById('tab-search').classList.toggle('active', tab === 'search');
+      document.getElementById('tab-input').classList.toggle('active', tab === 'input');
+      document.getElementById('view-search').classList.toggle('hidden', tab !== 'search');
+      document.getElementById('view-input').classList.toggle('hidden', tab !== 'input');
+    }
+
+    // เปิดกล้องสดในหน้าเว็บ (ใช้ได้ใน LINE)
+    async function openLiveCamera() {
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+        const video = document.getElementById('cameraVideo');
+        video.srcObject = cameraStream;
+        document.getElementById('cameraModal').style.display = 'flex';
+      } catch (err) {
+        alert('ไม่สามารถเปิดกล้องได้ (กรุณากดอนุญาตสิทธิ์กล้อง หรือใช้ปุ่ม "เลือกรูป" แทน)');
+      }
+    }
+
+    function capturePhoto() {
+      const video = document.getElementById('cameraVideo');
+      const canvas = document.createElement('canvas');
+      const MAX_WIDTH = 800;
+      let width = video.videoWidth;
+      let height = video.videoHeight;
+
+      if (width > MAX_WIDTH) {
+        height *= MAX_WIDTH / width;
+        width = MAX_WIDTH;
+      }
+      canvas.width = width;
+      canvas.height = height;
+      canvas.getContext('2d').drawImage(video, 0, 0, width, height);
+
+      currentImageBase64 = canvas.toDataURL('image/jpeg', 0.75);
+      document.getElementById('previewImg').src = currentImageBase64;
+      document.getElementById('previewContainer').classList.remove('hidden');
+      closeLiveCamera();
+    }
+
+    function closeLiveCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+      document.getElementById('cameraModal').style.display = 'none';
+    }
+
+    function handleImageSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const MAX_WIDTH = 800;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > MAX_WIDTH) {
+            height *= MAX_WIDTH / width;
+            width = MAX_WIDTH;
+          }
+          canvas.width = width;
+          canvas.height = height;
+          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+
+          currentImageBase64 = canvas.toDataURL('image/jpeg', 0.75);
+          document.getElementById('previewImg').src = currentImageBase64;
+          document.getElementById('previewContainer').classList.remove('hidden');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearPhoto() {
+      currentImageBase64 = '';
+      document.getElementById('inGallery').value = '';
+      document.getElementById('previewContainer').classList.add('hidden');
+    }
+
+    function openImgModal(url, caption) {
+      if (!url) return;
+      document.getElementById('modalImg').src = url;
+      document.getElementById('modalCaption').innerText = caption;
+      document.getElementById('imgModal').style.display = 'flex';
+    }
+
+    function closeImgModal() {
+      document.getElementById('imgModal').style.display = 'none';
+    }
+
+    function openDeleteModal(row) {
+      pendingDeleteItem = row;
+      document.getElementById('deleteDesc').innerText = `ต้องการลบ "${row.item}" (ตำแหน่ง ${row.shelf}) ออกจากชั้นวางใช่หรือไม่?`;
+      document.getElementById('delStaffInput').value = localStorage.getItem('wh_staff_name') || '';
+      document.getElementById('deleteModal').style.display = 'flex';
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteItem = null;
+      document.getElementById('deleteModal').style.display = 'none';
+    }
+
+    async function executeDelete() {
+      if (!pendingDeleteItem) return;
+      const staffName = document.getElementById('delStaffInput').value.trim() || 'ไม่ระบุ';
+      localStorage.setItem('wh_staff_name', staffName);
+
+      const btn = document.getElementById('confirmDelBtn');
+      btn.disabled = true;
+      btn.innerText = 'กำลังลบ...';
+
+      const targetItem = pendingDeleteItem.item;
+      const targetWh = pendingDeleteItem.warehouse || 'โกดังซอย 15';
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'delete', warehouse: targetWh, item: targetItem, staff: staffName })
+        });
+        const json = await res.json();
+        closeDeleteModal();
+        showToast('🗑️ ลบ "' + targetItem + '" เรียบร้อยแล้ว');
+        if (json.data) onDataLoaded(json.data);
+      } catch (err) {
+        alert('ลบไม่สำเร็จ: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'ยืนยันลบ';
+      }
+    }
+
+    function renderList() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const container = document.getElementById('locationList');
+      container.innerHTML = '';
+
+      const filtered = allLocations.filter(row => {
+        return !q || 
+          row.item.toLowerCase().includes(q) || 
+          row.shelf.toLowerCase().includes(q) ||
+          (row.staff && row.staff.toLowerCase().includes(q));
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div style="text-align:center; color:#9ca3af; padding:30px;">ไม่พบข้อมูลสินค้าในชั้นวาง</div>';
+        return;
+      }
+
+      filtered.forEach(row => {
+        const card = document.createElement('div');
+        card.className = 'item-card';
+
+        const left = document.createElement('div');
+        left.className = 'item-left';
+
+        if (row.imageUrl) {
+          const img = document.createElement('img');
+          img.className = 'item-thumb';
+          img.src = row.imageUrl;
+          img.addEventListener('click', () => openImgModal(row.imageUrl, `${row.item} (${row.shelf})`));
+          left.appendChild(img);
+        } else {
+          const noThumb = document.createElement('div');
+          noThumb.className = 'no-thumb';
+          noThumb.innerText = 'ไม่มีรูป';
+          left.appendChild(noThumb);
+        }
+
+        const info = document.createElement('div');
+        info.className = 'item-info';
+        info.innerHTML = `<div class="item-name"></div><div class="item-meta"></div>`;
+        info.querySelector('.item-name').innerText = row.item;
+        info.querySelector('.item-meta').innerHTML = `อัปเดต: ${row.updatedAt}<br>โดย: ${row.staff || '-'}`;
+        left.appendChild(info);
+
+        const right = document.createElement('div');
+        right.className = 'item-right';
+
+        const badge = document.createElement('div');
+        badge.className = 'shelf-badge';
+        badge.innerText = row.shelf;
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'del-btn';
+        delBtn.innerText = '🗑️ ลบ (หมด)';
+        delBtn.addEventListener('click', () => openDeleteModal(row));
+
+        right.appendChild(badge);
+        right.appendChild(delBtn);
+
+        card.appendChild(left);
+        card.appendChild(right);
+        container.appendChild(card);
+      });
+    }
+
+    async function submitData() {
+      const item = document.getElementById('inItem').value.trim();
+      const level = document.getElementById('inLevel').value.trim().toUpperCase();
+      const point = document.getElementById('inPoint').value.trim().toUpperCase();
+      const staff = document.getElementById('inStaff').value.trim();
+
+      if (!item || !level || !point || !staff) {
+        alert('กรุณากรอกข้อมูลให้ครบ (รหัสสินค้า, ชั้น LV., จุดตำแหน่ง และชื่อผู้บันทึก)');
+        return;
+      }
+
+      localStorage.setItem('wh_staff_name', staff);
+      const combinedShelf = `${level} | ${point}`;
+
+      const btn = document.getElementById('saveBtn');
+      btn.disabled = true;
+      btn.innerText = currentImageBase64 ? 'กำลังอัปโหลดรูปและบันทึก...' : 'กำลังบันทึก...';
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'save',
+            warehouse: 'โกดังซอย 15',
+            item,
+            shelf: combinedShelf,
+            staff,
+            imageBase64: currentImageBase64
+          })
+        });
+        const json = await res.json();
+        document.getElementById('inItem').value = '';
+        document.getElementById('inLevel').value = '';
+        document.getElementById('inPoint').value = '';
+        clearPhoto();
+        showToast('✅ บันทึก ' + combinedShelf + ' สำเร็จ!');
+        if (json.data) onDataLoaded(json.data);
+        switchTab('search');
+      } catch (err) {
+        alert('เกิดข้อผิดพลาด: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = '💾 บันทึกตำแหน่งชั้นวาง';
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerText = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 2500);
+    }
+  </script>
+</body>
+</html>
